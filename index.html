@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B.Tech Study Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>📚 Academix</h1>
+            </div>
+            <div class="upload-section">
+                <h3>Upload Study Material</h3>
+                <input type="file" id="fileInput" hidden>
+                <label for="fileInput" class="upload-btn">Choose File</label>
+                <div id="status" class="status-msg"></div>
+            </div>
+        </aside>
+
+        <main class="chat-area">
+            <header>
+                <h2>B.Tech Study Companion</h2>
+                <p>Ask about subjects, topics, or your documents</p>
+            </header>
+            
+            <div id="chatBox" class="chat-box">
+                <div class="message bot">
+                    Hello! I'm your B.Tech study assistant. Upload your documents or ask me any academic questions to get started.
+                </div>
+            </div>
+
+            <div class="input-container">
+                <input type="text" id="userInput" placeholder="Type your query here...">
+                <button id="sendBtn">Send</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const userInput = document.getElementById('userInput');
+        const chatBox = document.getElementById('chatBox');
+        const status = document.getElementById('status');
+
+        fileInput.addEventListener('change', async () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            status.textContent = 'Uploading...';
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('http://localhost:8000/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                status.textContent = data.message;
+            } catch (error) {
+                status.textContent = 'Upload failed.';
+            }
+        });
+
+        const appendMessage = (text, sender) => {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            div.textContent = text;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        };
+
+        const sendMessage = async () => {
+            const query = userInput.value.trim();
+            if (!query) return;
+
+            appendMessage(query, 'user');
+            userInput.value = '';
+
+            try {
+                const formData = new FormData();
+                formData.append('query', query);
+
+                const response = await fetch('http://localhost:8000/chat', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                appendMessage(data.response, 'bot');
+            } catch (error) {
+                appendMessage('Error reaching server. Is it running?', 'bot');
+            }
+        };
+
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>

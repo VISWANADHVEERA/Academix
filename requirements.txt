@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+groq
+langchain
+langchain-text-splitters
+langchain-groq
+langchain-community
+langchain-huggingface
+sentence-transformers
+langgraph
+faiss-cpu
+playwright
+beautifulsoup4
+python-multipart
+python-dotenv
+pydantic
+PyPDF2

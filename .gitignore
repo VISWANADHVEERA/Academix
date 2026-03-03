@@ -1,0 +1,24 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.pytest_cache/
+
+# Node.js
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+*.log
+
+# Project Specific
+uploads/
+faiss_index/
+frontend_old/
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
+.env 
