@@ -55,12 +55,48 @@ body {
     color: #818cf8;
 }
 
-.upload-section h3 {
+.upload-section h3,
+.context-section h3 {
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-dim);
     margin-bottom: 1rem;
+}
+
+.context-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.context-input,
+.context-textarea {
+    background: var(--bg-glass);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.context-input:focus,
+.context-textarea:focus {
+    border-color: var(--primary);
+}
+
+.context-textarea {
+    resize: none;
+    height: 80px;
 }
 
 .upload-card {
@@ -167,11 +203,44 @@ body {
 }
 
 .message-content {
-    padding: 1rem;
+    padding: 1rem 1.25rem;
     border-radius: 12px;
     background: var(--bg-surface);
     line-height: 1.6;
     font-size: 0.95rem;
+    border: 1px solid var(--border);
+    word-break: break-word;
+}
+
+.message-content p {
+    margin-bottom: 0.75rem;
+}
+
+.message-content p:last-child {
+    margin-bottom: 0;
+}
+
+.message-content ul,
+.message-content ol {
+    margin: 0.5rem 0 1rem 1.5rem;
+}
+
+.message-content li {
+    margin-bottom: 0.4rem;
+}
+
+.message-content h1,
+.message-content h2,
+.message-content h3 {
+    margin: 1.25rem 0 0.5rem 0;
+    font-size: 1.1rem;
+    color: var(--primary);
+}
+
+.message-content h1:first-child,
+.message-content h2:first-child,
+.message-content h3:first-child {
+    margin-top: 0;
 }
 
 .user .message-content {

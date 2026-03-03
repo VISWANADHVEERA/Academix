@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { Send, Upload, BookOpen, Bot, User, Loader2 } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 import './App.css';
 
 const App = () => {
@@ -8,6 +9,8 @@ const App = () => {
         { text: "Hello! I'm your B.Tech study assistant. Upload your documents or ask me any academic questions to get started.", sender: 'bot' }
     ]);
     const [input, setInput] = useState('');
+    const [subjectName, setSubjectName] = useState('');
+    const [subjectDescription, setSubjectDescription] = useState('');
     const [uploadStatus, setUploadStatus] = useState('');
     const [isTyping, setIsTyping] = useState(false);
     const chatEndRef = useRef(null);
@@ -47,6 +50,8 @@ const App = () => {
         try {
             const formData = new FormData();
             formData.append('query', userQuery);
+            formData.append('subject_name', subjectName);
+            formData.append('subject_description', subjectDescription);
 
             const response = await axios.post('http://localhost:8000/chat', formData);
             setMessages(prev => [...prev, { text: response.data.response, sender: 'bot' }]);
@@ -65,8 +70,27 @@ const App = () => {
                     <h1>Academix</h1>
                 </div>
 
+                <div className="context-section">
+                    <h3>Subject Context</h3>
+                    <div className="input-group">
+                        <input
+                            type="text"
+                            placeholder="Subject Name (e.g. Operating Systems)"
+                            value={subjectName}
+                            onChange={(e) => setSubjectName(e.target.value)}
+                            className="context-input"
+                        />
+                        <textarea
+                            placeholder="Brief description or topics..."
+                            value={subjectDescription}
+                            onChange={(e) => setSubjectDescription(e.target.value)}
+                            className="context-textarea"
+                        />
+                    </div>
+                </div>
+
                 <div className="upload-section">
-                    <h3>Upload Study Material</h3>
+                    <h3>Study Material</h3>
                     <label className="upload-card">
                         <Upload size={24} />
                         <span>Choose PDF</span>
@@ -92,7 +116,11 @@ const App = () => {
                                 {msg.sender === 'bot' ? <Bot size={18} /> : <User size={18} />}
                             </div>
                             <div className="message-content">
-                                {msg.text}
+                                {msg.sender === 'bot' ? (
+                                    <ReactMarkdown>{msg.text}</ReactMarkdown>
+                                ) : (
+                                    msg.text
+                                )}
                             </div>
                         </div>
                     ))}

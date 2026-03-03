@@ -12,6 +12,8 @@ load_dotenv()
 # Define State
 class AgentState(TypedDict):
     query: str
+    subject_name: str
+    subject_description: str
     classification: str
     response: str
     context: List[str]
@@ -21,8 +23,12 @@ llm = ChatGroq(temperature=0, model_name="llama-3.3-70b-versatile")
 
 def classify_query(state: AgentState):
     """Classify the user query into one of four types."""
+    subject_context = f"Subject: {state['subject_name']}. Description: {state['subject_description']}."
     prompt = f"""
-    You are a classifier for a B.Tech student assistant. Classify the user query into:
+    You are a classifier for a B.Tech student assistant. 
+    Context: {subject_context}
+    
+    Classify the user query into:
     1. 'document': If the query is specifically about a document the user might have uploaded (e.g., "based on the pdf", "as per the notes").
     2. 'web': If the query is about a subject but needs latest updates, dates, or specific details that might not be in a generic textbook (e.g., "latest syllabus", "recent research in X").
     3. 'knowledge': If the query is a general subject-related question that can be answered using general academic knowledge.
@@ -41,7 +47,15 @@ def handle_document_rag(state: AgentState):
     if vector_store:
         docs = vector_store.similarity_search(state['query'], k=3)
         context = [doc.page_content for doc in docs]
-        prompt = f"Using the following context from the document, answer the query: {state['query']}\n\nContext: {''.join(context)}"
+        subject_context = f"Subject: {state['subject_name']}. Description: {state['subject_description']}."
+        prompt = f"""
+        Context: {subject_context}
+        Using the following context from the document, answer the query: {state['query']}
+        
+        Document Context: {''.join(context)}
+        
+        IMPORTANT: Use structured markdown (headers, bold text, bullet points) to make your answer easy to read for a student.
+        """
         response = llm.invoke(prompt)
         state['response'] = response.content
     else:
@@ -51,14 +65,28 @@ def handle_document_rag(state: AgentState):
 async def handle_web_search(state: AgentState):
     """Scrape the web for the answer."""
     web_content = await scrape_web(state['query'])
-    prompt = f"Based on these search results, answer the query: {state['query']}\n\nResults: {web_content}"
+    subject_context = f"Subject: {state['subject_name']}. Description: {state['subject_description']}."
+    prompt = f"""
+    Context: {subject_context}
+    Based on these search results, answer the query: {state['query']}
+    
+    Results: {web_content}
+    
+    IMPORTANT: Use structured markdown (headers, bold text, bullet points) to make your answer easy to read for a student.
+    """
     response = llm.invoke(prompt)
     state['response'] = response.content
     return state
 
 def handle_llm_knowledge(state: AgentState):
     """Answer using LLM's internal knowledge."""
-    prompt = f"You are a B.Tech subject expert. Answer this query: {state['query']}"
+    subject_context = f"Subject: {state['subject_name']}. Description: {state['subject_description']}."
+    prompt = f"""
+    You are a B.Tech subject expert in {state['subject_name']}. {state['subject_description']}
+    Answer this query: {state['query']}
+    
+    IMPORTANT: Use structured markdown (headers, bold text, bullet points) to make your answer easy to read for a student.
+    """
     response = llm.invoke(prompt)
     state['response'] = response.content
     return state

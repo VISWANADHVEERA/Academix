@@ -62,14 +62,23 @@ async def upload_document(file: UploadFile = File(..., description="The B.Tech s
         return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
 
 @app.post("/chat", response_model=ChatResponse, tags=["Chat"])
-async def chat_endpoint(query: Annotated[str, Form(description="The user's study-related question")]):
+async def chat_endpoint(
+    query: Annotated[str, Form(description="The user's study-related question")],
+    subject_name: Annotated[str, Form(description="The name of the subject")] = "",
+    subject_description: Annotated[str, Form(description="A brief description of the subject or topics")] = ""
+):
     """
     Submit a query to the study assistant.
     The query is classified and routed to RAG, Web Search, or General Knowledge.
     """
     try:
         config = {"configurable": {"thread_id": "1"}}
-        result = await app_agent.ainvoke({"query": query}, config=config)
+        input_data = {
+            "query": query,
+            "subject_name": subject_name,
+            "subject_description": subject_description
+        }
+        result = await app_agent.ainvoke(input_data, config=config)
         return {"status": "success", "response": result.get("response", "No response generated.")}
     except Exception as e:
         import traceback
